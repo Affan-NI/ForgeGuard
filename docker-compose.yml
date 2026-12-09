@@ -1,0 +1,45 @@
+# One command start-up:   docker compose up --build
+# Dashboard: http://localhost:8080   (engineer / engineer123, operator / operator123)
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-root}
+      MYSQL_DATABASE: pdm
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ml-service:
+    build: ./ml
+    ports: ["8000:8000"]
+
+  backend:
+    build: ./backend
+    ports: ["8080:8080"]
+    depends_on:
+      mysql: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+      ml-service: {condition: service_started}
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-root}
+      MONGO_HOST: mongo
+      ML_SERVICE_URL: http://ml-service:8000
+      PDM_JWT_SECRET: ${PDM_JWT_SECRET:-change-me-please-this-is-only-a-local-demo-secret-0123456789}
+
+volumes:
+  mysql-data:
+  mongo-data:

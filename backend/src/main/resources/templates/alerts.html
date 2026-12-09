@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Alerts')}"></head>
+<body th:attr="data-engineer=${#authorization.expression('hasRole(''MAINTENANCE_ENGINEER'')')}">
+<nav th:replace="~{fragments/layout :: navbar('alerts')}"></nav>
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Alerts</h1>
+        <select class="form-select form-select-sm w-auto" id="filter">
+            <option value="active">Active (open + acknowledged)</option>
+            <option value="OPEN">Open</option>
+            <option value="ACKNOWLEDGED">Acknowledged</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="all">All</option>
+        </select>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="alertTable">
+                <thead><tr><th>#</th><th>Raised</th><th>Machine</th><th>Likely cause</th><th>Risk</th><th>Severity</th><th>Status</th><th>Hits</th><th></th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="resolveModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">Resolve alert <span id="resolveId"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <label class="form-label">What was done?</label>
+            <textarea class="form-control mb-2" id="resolveNote" rows="3" maxlength="1000"></textarea>
+            <label class="form-label">Downtime (minutes, optional)</label>
+            <input class="form-control" type="number" min="0" id="resolveDowntime">
+            <div class="form-text">A maintenance-log entry is created and the machine returns to HEALTHY.</div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-success" id="resolveConfirm">Resolve</button></div>
+    </div></div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/alerts.js}"></script>
+</body>
+</html>

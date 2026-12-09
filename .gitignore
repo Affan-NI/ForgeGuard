@@ -1,0 +1,7 @@
+target/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.idea/
+.vscode/
+node_modules/

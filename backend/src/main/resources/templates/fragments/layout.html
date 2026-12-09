@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title th:text="${title} + ' | PdM Monitor'">PdM Monitor</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav th:fragment="navbar(active)" class="navbar navbar-expand-md navbar-dark bg-dark mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/dashboard}">&#9881; PdM Monitor</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/dashboard}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'machines'} ? 'active'" th:href="@{/machines}">Machines</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'alerts'} ? 'active'" th:href="@{/alerts}">Alerts <span id="navAlertCount" class="badge bg-danger d-none"></span></a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${active == 'maintenance'} ? 'active'" th:href="@{/maintenance}">Maintenance</a></li>
+            </ul>
+            <span class="navbar-text me-3">
+                <span th:text="${#authentication.name}">user</span>
+                <span class="badge bg-secondary" sec:authorize="hasRole('MAINTENANCE_ENGINEER')">Engineer</span>
+                <span class="badge bg-info text-dark" sec:authorize="hasRole('OPERATOR')">Operator</span>
+            </span>
+            <form th:action="@{/logout}" method="post" class="d-flex">
+                <button class="btn btn-outline-light btn-sm" type="submit">Log out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+<th:block th:fragment="scripts">
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts"></div>
+    <script th:src="@{/vendor/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/vendor/chart.umd.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+</body>
+</html>

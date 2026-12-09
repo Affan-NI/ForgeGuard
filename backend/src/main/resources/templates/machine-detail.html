@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Machine')}"></head>
+<body th:attr="data-engineer=${#authorization.expression('hasRole(''MAINTENANCE_ENGINEER'')')},data-machine-id=${machineId}">
+<nav th:replace="~{fragments/layout :: navbar('machines')}"></nav>
+<div class="container-fluid px-4">
+    <a th:href="@{/machines}" class="small">&larr; all machines</a>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-1 mb-3">
+        <h1 class="h4 mb-0" id="title">Machine</h1>
+        <span id="statusBadge" class="badge bg-secondary">-</span>
+        <span class="text-muted small" id="meta"></span>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6"><div class="card"><div class="card-header">Failure probability</div><div class="card-body"><div class="chart-box"><canvas id="riskChart"></canvas></div></div></div></div>
+        <div class="col-lg-6"><div class="card"><div class="card-header">Torque (Nm) &amp; rotational speed (rpm)</div><div class="card-body"><div class="chart-box"><canvas id="mechChart"></canvas></div></div></div></div>
+        <div class="col-lg-6"><div class="card"><div class="card-header">Temperatures (K)</div><div class="card-body"><div class="chart-box"><canvas id="tempChart"></canvas></div></div></div></div>
+        <div class="col-lg-6"><div class="card"><div class="card-header">Tool wear (min)</div><div class="card-body"><div class="chart-box"><canvas id="wearChart"></canvas></div></div></div></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-xl-7">
+            <div class="card">
+                <div class="card-header">Latest readings</div>
+                <div class="table-responsive" style="max-height: 320px;">
+                    <table class="table table-sm table-striped mb-0" id="readingTable">
+                        <thead><tr><th>Time</th><th>Air K</th><th>Proc K</th><th>rpm</th><th>Nm</th><th>Wear</th><th>Risk</th><th>Mode</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-5">
+            <div class="card mb-3">
+                <div class="card-header">Alerts</div>
+                <ul class="list-group list-group-flush" id="alertList"></ul>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header">Maintenance history</div>
+                <ul class="list-group list-group-flush" id="logList"></ul>
+            </div>
+            <div class="card" sec:authorize="hasRole('MAINTENANCE_ENGINEER')">
+                <div class="card-header">Log maintenance</div>
+                <div class="card-body">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><select class="form-select form-select-sm" id="logType"><option>PREVENTIVE</option><option>CORRECTIVE</option><option>PREDICTIVE</option></select></div>
+                        <div class="col-6"><input class="form-control form-control-sm" type="number" min="0" id="logDowntime" placeholder="Downtime (min)"></div>
+                    </div>
+                    <textarea class="form-control form-control-sm mb-2" id="logDesc" rows="2" maxlength="1000" placeholder="What was done?"></textarea>
+                    <button class="btn btn-sm btn-primary" id="logSave">Save entry</button>
+                    <span class="text-danger small ms-2" id="logError"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/machine-detail.js}"></script>
+</body>
+</html>

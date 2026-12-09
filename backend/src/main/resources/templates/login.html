@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body class="bg-light">
+<div class="container" style="max-width: 420px; margin-top: 12vh;">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-1">&#9881; PdM Monitor</h1>
+            <p class="text-muted small mb-4">IIoT predictive maintenance dashboard</p>
+            <div class="alert alert-danger py-2" th:if="${param.error}">Invalid username or password.</div>
+            <div class="alert alert-success py-2" th:if="${param.logout}">You have been signed out.</div>
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Username</label>
+                    <input class="form-control" id="username" name="username" autofocus required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="form-control" id="password" name="password" type="password" required>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Sign in</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

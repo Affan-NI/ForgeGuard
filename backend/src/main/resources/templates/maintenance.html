@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Maintenance')}"></head>
+<body th:attr="data-engineer=${#authorization.expression('hasRole(''MAINTENANCE_ENGINEER'')')}">
+<nav th:replace="~{fragments/layout :: navbar('maintenance')}"></nav>
+<div class="container-fluid px-4">
+    <h1 class="h4 mb-3">Maintenance log</h1>
+    <div class="card mb-3" sec:authorize="hasRole('MAINTENANCE_ENGINEER')">
+        <div class="card-body">
+            <div class="row g-2">
+                <div class="col-md-3"><select class="form-select form-select-sm" id="logMachine"></select></div>
+                <div class="col-md-2"><select class="form-select form-select-sm" id="logType"><option>PREVENTIVE</option><option>CORRECTIVE</option><option>PREDICTIVE</option></select></div>
+                <div class="col-md-2"><input class="form-control form-control-sm" type="number" min="0" id="logDowntime" placeholder="Downtime (min)"></div>
+                <div class="col-md-4"><input class="form-control form-control-sm" id="logDesc" maxlength="1000" placeholder="Description"></div>
+                <div class="col-md-1"><button class="btn btn-primary btn-sm w-100" id="logSave">Add</button></div>
+            </div>
+            <div class="text-danger small mt-1" id="logError"></div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="logTable">
+                <thead><tr><th>When</th><th>Machine</th><th>Type</th><th>Description</th><th>Downtime</th><th>By</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/maintenance.js}"></script>
+</body>
+</html>

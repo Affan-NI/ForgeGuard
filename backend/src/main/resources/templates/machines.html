@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Machines')}"></head>
+<body th:attr="data-engineer=${#authorization.expression('hasRole(''MAINTENANCE_ENGINEER'')')}">
+<nav th:replace="~{fragments/layout :: navbar('machines')}"></nav>
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Machines</h1>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#machineModal" sec:authorize="hasRole('MAINTENANCE_ENGINEER')">+ Add machine</button>
+    </div>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="machineTable">
+                <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Location</th><th>Status</th><th>Health</th><th>Source</th><th></th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="machineModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">Add machine</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <div class="mb-2"><label class="form-label">Machine code</label><input class="form-control" id="mCode" maxlength="40" placeholder="e.g. MILL-04"></div>
+            <div class="mb-2"><label class="form-label">Name</label><input class="form-control" id="mName" maxlength="120"></div>
+            <div class="row g-2 mb-2">
+                <div class="col-4"><label class="form-label">Variant</label>
+                    <select class="form-select" id="mType"><option>L</option><option>M</option><option>H</option></select></div>
+                <div class="col-8"><label class="form-label">Location</label><input class="form-control" id="mLocation" maxlength="120"></div>
+            </div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="mSim"><label class="form-check-label" for="mSim">Driven by the dataset simulator (untick for real sensors posting to /api/sensors)</label></div>
+            <div class="text-danger small mt-2" id="mError"></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" id="mSave">Save</button></div>
+    </div></div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/machines.js}"></script>
+</body>
+</html>

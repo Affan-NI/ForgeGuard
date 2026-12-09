@@ -1,0 +1,58 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: predictive-maintenance
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:pdm}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update          # fine for a minor project; use Flyway/Liquibase in production
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  data:
+    mongodb:
+      uri: mongodb://${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DB:pdm_telemetry}
+  thymeleaf:
+    cache: false
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+pdm:
+  jwt:
+    # >= 32 characters. OVERRIDE with the PDM_JWT_SECRET environment variable outside of local demos.
+    secret: ${PDM_JWT_SECRET:change-me-please-this-is-only-a-local-demo-secret-0123456789}
+    expiration-minutes: 480
+  ml:
+    base-url: ${ML_SERVICE_URL:http://localhost:8000}
+    connect-timeout-ms: 1500
+    read-timeout-ms: 4000
+  alert:
+    # Empty = use the operating threshold recommended by the trained model (returned by the ML service).
+    threshold: ${PDM_ALERT_THRESHOLD:}
+    warning-ratio: 0.6          # machine shows WARNING from (warning-ratio x threshold)
+    critical-threshold: 0.9     # alerts at/above this probability are CRITICAL, otherwise HIGH
+  simulator:
+    enabled: true               # start replaying dataset rows automatically
+    interval-ms: 4000
+    failure-rate: 0.04          # probability that a simulated reading is replayed from a failure row
+  seed:
+    demo-data: true             # create demo users + machines on first start
+    operator-password: ${PDM_OPERATOR_PASSWORD:operator123}
+    engineer-password: ${PDM_ENGINEER_PASSWORD:engineer123}
+
+logging:
+  level:
+    com.jmi.pdm: INFO

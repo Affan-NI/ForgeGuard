@@ -1,0 +1,11 @@
+body { background: #f4f6f9; }
+.kpi .kpi-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: #6c757d; }
+.kpi .kpi-value { font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+.kpi-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: #6c757d; }
+.chart-box { position: relative; height: 260px; }
+.chart-box.small-chart { height: 180px; }
+#machineTable tbody tr.clickable { cursor: pointer; }
+#machineTable tbody tr.selected { background: #e8f0fe; }
+.health-bar { height: 10px; }
+.mono { font-variant-numeric: tabular-nums; }
+.alert-item .small { line-height: 1.3; }

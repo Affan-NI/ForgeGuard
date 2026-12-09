@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body th:attr="data-engineer=${#authorization.expression('hasRole(''MAINTENANCE_ENGINEER'')')}">
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div class="container-fluid px-4">
+
+    <div class="row g-3 mb-3" id="kpis">
+        <div class="col-6 col-lg-2"><div class="card kpi"><div class="card-body"><div class="kpi-label">Machines</div><div class="kpi-value" id="kTotal">-</div></div></div></div>
+        <div class="col-6 col-lg-2"><div class="card kpi border-success"><div class="card-body"><div class="kpi-label">Healthy</div><div class="kpi-value text-success" id="kHealthy">-</div></div></div></div>
+        <div class="col-6 col-lg-2"><div class="card kpi border-warning"><div class="card-body"><div class="kpi-label">Warning</div><div class="kpi-value text-warning" id="kWarning">-</div></div></div></div>
+        <div class="col-6 col-lg-2"><div class="card kpi border-danger"><div class="card-body"><div class="kpi-label">Critical</div><div class="kpi-value text-danger" id="kCritical">-</div></div></div></div>
+        <div class="col-6 col-lg-2"><div class="card kpi"><div class="card-body"><div class="kpi-label">Open alerts</div><div class="kpi-value" id="kAlerts">-</div></div></div></div>
+        <div class="col-6 col-lg-2"><div class="card kpi"><div class="card-body"><div class="kpi-label">Avg health</div><div class="kpi-value" id="kHealth">-</div></div></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Machine health</span>
+                    <small class="text-muted" id="lastUpdate"></small>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="machineTable">
+                        <thead><tr><th>Machine</th><th>Type</th><th>Status</th><th style="width:22%">Health</th><th>Risk</th><th>Last reading</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">Failure risk - <strong id="chartMachine">select a machine</strong></div>
+                <div class="card-body"><div class="chart-box"><canvas id="riskChart"></canvas></div></div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between"><span>Active alerts</span><a th:href="@{/alerts}" class="small">all alerts</a></div>
+                <ul class="list-group list-group-flush" id="alertList"><li class="list-group-item text-muted">Loading...</li></ul>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">Pipeline latency <small class="text-muted">(ingestion &rarr; alert, last 200)</small></div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col"><div class="kpi-label">avg</div><div class="fw-bold" id="latAvg">-</div></div>
+                        <div class="col"><div class="kpi-label">p50</div><div class="fw-bold" id="latP50">-</div></div>
+                        <div class="col"><div class="kpi-label">p95</div><div class="fw-bold" id="latP95">-</div></div>
+                        <div class="col"><div class="kpi-label">max</div><div class="fw-bold" id="latMax">-</div></div>
+                    </div>
+                    <hr class="my-2">
+                    <div class="small text-muted">
+                        Readings last hour: <strong id="readingsHour">-</strong><br>
+                        Prediction service: <span id="mlStatus" class="badge bg-secondary">?</span>
+                        <span id="mlVersion" class="ms-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">Status mix</div>
+                <div class="card-body"><div class="chart-box small-chart"><canvas id="statusChart"></canvas></div></div>
+            </div>
+
+            <div class="card" sec:authorize="hasRole('MAINTENANCE_ENGINEER')">
+                <div class="card-header">Simulator <span id="simBadge" class="badge bg-secondary ms-1">?</span></div>
+                <div class="card-body">
+                    <div class="btn-group mb-3">
+                        <button class="btn btn-sm btn-success" id="simStart">Start</button>
+                        <button class="btn btn-sm btn-outline-secondary" id="simStop">Stop</button>
+                    </div>
+                    <div class="input-group input-group-sm">
+                        <select class="form-select" id="injectMachine"></select>
+                        <select class="form-select" id="injectMode">
+                            <option value="PWF">Power failure</option>
+                            <option value="HDF">Heat dissipation</option>
+                            <option value="OSF">Overstrain</option>
+                            <option value="TWF">Tool wear</option>
+                        </select>
+                        <button class="btn btn-danger" id="injectBtn">Inject fault</button>
+                    </div>
+                    <div class="form-text">Sends a reading that violates the chosen physical limit through the full pipeline.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>
